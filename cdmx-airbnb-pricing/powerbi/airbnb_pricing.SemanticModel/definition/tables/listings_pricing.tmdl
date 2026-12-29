@@ -1,0 +1,359 @@
+table listings_pricing
+	lineageTag: 86e090d9-538a-4030-a689-21e867d31ad2
+
+	column room_type
+		dataType: string
+		lineageTag: f14395ea-6da9-4afa-a966-a4c3a9992ef7
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood_cleansed
+		dataType: string
+		lineageTag: 6e09fde4-c054-4962-8d46-c7208ec0e2c3
+		summarizeBy: none
+		sourceColumn: neighbourhood_cleansed
+
+		annotation SummarizationSetBy = Automatic
+
+	column listing_id
+		dataType: string
+		lineageTag: c933724f-e15f-48e5-8628-22b2b8eeeff3
+		summarizeBy: none
+		sourceColumn: listing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column listing_name
+		dataType: string
+		lineageTag: 97fd3baa-31f4-4082-be92-6d9ff7bd3e6a
+		summarizeBy: none
+		sourceColumn: listing_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column listing_url
+		dataType: string
+		lineageTag: a4702aca-64f8-44a0-aa9e-3ee1eeac8ec9
+		summarizeBy: none
+		sourceColumn: listing_url
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: d0c99221-3b00-4a86-aa88-1958add91c94
+		summarizeBy: sum
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 56887ea8-8de7-4eff-a486-dc85011b90ab
+		summarizeBy: sum
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column property_type
+		dataType: string
+		lineageTag: 976438da-eeea-4eeb-95c3-25e249042efd
+		summarizeBy: none
+		sourceColumn: property_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column accommodates
+		dataType: int64
+		formatString: 0
+		lineageTag: 659625a4-7210-4a01-8712-ee8762601737
+		summarizeBy: sum
+		sourceColumn: accommodates
+
+		annotation SummarizationSetBy = Automatic
+
+	column bedrooms
+		dataType: double
+		lineageTag: b835d303-120a-4100-8564-06ba39ba6196
+		summarizeBy: sum
+		sourceColumn: bedrooms
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_mxn
+		dataType: double
+		lineageTag: 6623df42-9000-49ff-9b3e-6483cae0ea91
+		summarizeBy: sum
+		sourceColumn: price_mxn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column minimum_nights
+		dataType: double
+		lineageTag: 916f2ad6-2910-4108-abff-78e3486e1b0e
+		summarizeBy: sum
+		sourceColumn: minimum_nights
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column host_listings_count
+		dataType: int64
+		formatString: 0
+		lineageTag: c98afcd2-fcd2-456e-9f6d-91707df47790
+		summarizeBy: sum
+		sourceColumn: host_listings_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_superhost
+		dataType: int64
+		formatString: 0
+		lineageTag: c33236c5-8ef6-4431-b4f3-79f8d4defabb
+		summarizeBy: sum
+		sourceColumn: is_superhost
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_reviews_ltm
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a44e727-554f-4729-b25f-9fef3a433e2c
+		summarizeBy: sum
+		sourceColumn: number_of_reviews_ltm
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_scores_rating
+		dataType: double
+		lineageTag: 7d5a0384-2e32-4625-83fd-2f03f72d5358
+		summarizeBy: sum
+		sourceColumn: review_scores_rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column review_scores_value
+		dataType: double
+		lineageTag: c80aa674-d6e0-4205-907f-4697aa1c2b90
+		summarizeBy: sum
+		sourceColumn: review_scores_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column est_occ_nights_l365d
+		dataType: double
+		lineageTag: f3911b0c-6f4b-4323-b942-afc71e3312ac
+		summarizeBy: sum
+		sourceColumn: est_occ_nights_l365d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column occupancy_rate
+		dataType: double
+		lineageTag: 7ac400ef-4e27-42aa-8966-91e2027ea52b
+		summarizeBy: sum
+		sourceColumn: occupancy_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column est_revenue_l365d_mxn
+		dataType: double
+		lineageTag: a52fa2a2-e632-43e2-a818-45edc2491122
+		summarizeBy: sum
+		sourceColumn: est_revenue_l365d_mxn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revpan_mxn
+		dataType: double
+		lineageTag: e7047d19-bb0b-4777-81d1-2b78494c8dbd
+		summarizeBy: sum
+		sourceColumn: revpan_mxn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column has_demand_l365d
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b887f99-8911-4538-85ea-41c155b702cb
+		summarizeBy: sum
+		sourceColumn: has_demand_l365d
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_per_guest_mxn
+		dataType: double
+		lineageTag: b6a56c49-9946-43b3-a86d-29c0c5fb33ba
+		summarizeBy: sum
+		sourceColumn: price_per_guest_mxn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tipo_estancia
+		dataType: string
+		lineageTag: 19ae26c4-c5a0-4cbb-b9af-f49748e696f6
+		summarizeBy: none
+		sourceColumn: tipo_estancia
+
+		annotation SummarizationSetBy = Automatic
+
+	column rango_noches_min
+		dataType: string
+		lineageTag: 51554423-dd00-41ff-acc3-ed23a60da116
+		summarizeBy: none
+		sourceColumn: rango_noches_min
+		sortByColumn: orden_noches_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column rango_capacidad
+		dataType: string
+		lineageTag: ca16c2d6-6a67-483e-bdec-88fb03632340
+		summarizeBy: none
+		sourceColumn: rango_capacidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column perfil_anfitrion
+		dataType: string
+		lineageTag: dae6ba7e-c4d3-49d7-ac08-221d6e897f0d
+		summarizeBy: none
+		sourceColumn: perfil_anfitrion
+
+		annotation SummarizationSetBy = Automatic
+
+	column rango_precio
+		dataType: string
+		lineageTag: a5e2c782-3397-4412-a1a7-98fcb2538564
+		summarizeBy: none
+		sourceColumn: rango_precio
+
+		annotation SummarizationSetBy = Automatic
+
+	column mediana_zona_mxn
+		dataType: double
+		lineageTag: 6d99553b-07c8-4ef1-b618-b63947c1fba0
+		summarizeBy: sum
+		sourceColumn: mediana_zona_mxn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column occ_zona_mediana
+		dataType: double
+		lineageTag: 3d3f326b-9edf-4c52-9c4d-6ddd4b7c6044
+		summarizeBy: sum
+		sourceColumn: occ_zona_mediana
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column indice_precio_zona
+		dataType: double
+		lineageTag: 40be903f-9ab5-4cb9-a4ac-08e1773f3c71
+		summarizeBy: sum
+		sourceColumn: indice_precio_zona
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column segmento_pricing
+		dataType: string
+		lineageTag: 585d856d-6858-465c-a57f-caa95c28f299
+		summarizeBy: none
+		sourceColumn: segmento_pricing
+
+		annotation SummarizationSetBy = Automatic
+
+	column potencial_ingreso_mxn
+		dataType: double
+		lineageTag: c50b93d4-10bc-49a5-9b16-282de180b610
+		summarizeBy: sum
+		sourceColumn: potencial_ingreso_mxn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snapshot_date
+		dataType: string
+		lineageTag: b6254617-f202-4493-a780-47b6fd96b72a
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column usa_tarifa_dinamica
+		dataType: double
+		lineageTag: f98e4537-8aa8-4a96-8afd-2a4a8d1eca61
+		summarizeBy: sum
+		sourceColumn: usa_tarifa_dinamica
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prima_fin_semana_pct
+		dataType: double
+		lineageTag: 928f93af-d00c-41ee-8d42-0cf5194487e4
+		summarizeBy: sum
+		sourceColumn: prima_fin_semana_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column orden_noches_min =
+			IF(
+				ISBLANK(listings_pricing[minimum_nights]), 4,
+				IF(
+					listings_pricing[minimum_nights] <= 2, 1,
+					IF(
+						listings_pricing[minimum_nights] <= 6, 2,
+						IF(listings_pricing[minimum_nights] <= 29, 3, 4)
+					)
+				)
+			)
+		dataType: int64
+		isHidden
+		lineageTag: 9a8b7c6d-1234-4000-8000-000000000099
+		summarizeBy: none
+
+	partition listings_pricing = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents("E:\My Drive\Airbnb_Pricing\data\curated\listings_pricing.parquet"))
+				in
+				  Source
+
+	annotation PBI_ResultType = Table
+

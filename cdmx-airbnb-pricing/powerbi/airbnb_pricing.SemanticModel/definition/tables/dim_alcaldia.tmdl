@@ -1,0 +1,23 @@
+/// Dimensión compartida de alcaldías para filtrar simultáneamente las 4 tablas Parquet
+table dim_alcaldia
+	lineageTag: 11b847b5-661e-42d5-bfeb-f21d159bd504
+
+	column Alcaldia
+		dataType: string
+		lineageTag: cc21d1f0-eadd-4c41-b169-f166ade37416
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Alcaldia]
+
+	partition dim_alcaldia = calculated
+		mode: import
+		source =
+				DISTINCT(
+					UNION(
+						SELECTCOLUMNS(listings_pricing, "Alcaldia", listings_pricing[neighbourhood_cleansed]),
+						SELECTCOLUMNS(calendario_mensual, "Alcaldia", calendario_mensual[neighbourhood_cleansed]),
+						SELECTCOLUMNS(demanda_mensual, "Alcaldia", demanda_mensual[neighbourhood_cleansed]),
+						SELECTCOLUMNS(fricciones_resenas, "Alcaldia", fricciones_resenas[neighbourhood_cleansed])
+					)
+				)
+

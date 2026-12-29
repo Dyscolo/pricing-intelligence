@@ -1,0 +1,23 @@
+/// Dimensión compartida de tipo de alojamiento (Entire home, Private room, etc.)
+table dim_room_type
+	lineageTag: 73f050cb-c6fe-471b-b2ea-f18d525806ff
+
+	column 'Room Type'
+		dataType: string
+		lineageTag: d8dc2adf-7f60-4518-9422-1cdb64b70de3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Room Type]
+
+	partition dim_room_type = calculated
+		mode: import
+		source =
+				DISTINCT(
+					UNION(
+						SELECTCOLUMNS(listings_pricing, "Room Type", listings_pricing[room_type]),
+						SELECTCOLUMNS(calendario_mensual, "Room Type", calendario_mensual[room_type]),
+						SELECTCOLUMNS(demanda_mensual, "Room Type", demanda_mensual[room_type]),
+						SELECTCOLUMNS(fricciones_resenas, "Room Type", fricciones_resenas[room_type])
+					)
+				)
+

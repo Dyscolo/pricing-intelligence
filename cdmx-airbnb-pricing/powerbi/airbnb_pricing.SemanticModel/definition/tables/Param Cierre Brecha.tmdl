@@ -1,0 +1,19 @@
+/// Parámetro What-If: porcentaje de cierre de brecha hacia la mediana local (0% a 100%)
+table 'Param Cierre Brecha'
+	lineageTag: c86c2d6f-46a3-43ec-bc8f-6228b2171952
+
+	measure 'Valor Cierre Brecha' = SELECTEDVALUE('Param Cierre Brecha'[Cierre Brecha], 0.5)
+		formatString: 0%
+		lineageTag: 7cd8a95b-67b5-4722-a833-83b923b8e20f
+
+	column 'Cierre Brecha'
+		dataType: double
+		formatString: 0%
+		lineageTag: bcb1612d-22f0-4f30-b2df-54fb2bedf7a0
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Param Cierre Brecha' = calculated
+		mode: import
+		source = GENERATESERIES(0, 1, 0.1)
+

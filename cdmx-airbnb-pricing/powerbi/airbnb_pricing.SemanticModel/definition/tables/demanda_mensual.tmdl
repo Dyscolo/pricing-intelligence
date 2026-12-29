@@ -1,0 +1,64 @@
+table demanda_mensual
+	lineageTag: 6bae42c2-f7d0-4e3c-80cc-3d7b86c3c38d
+
+	column year_month
+		dataType: string
+		lineageTag: fd845a29-8990-48b3-97ef-92c85d41e87e
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood_cleansed
+		dataType: string
+		lineageTag: e9392d83-0966-43c6-9d84-19dec0348a4f
+		summarizeBy: none
+		sourceColumn: neighbourhood_cleansed
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type
+		dataType: string
+		lineageTag: a2359a52-9f92-4871-8bb4-289cd18d1c3c
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column resenas
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b18b0bc-22d0-4169-99d8-94d480eaceb1
+		summarizeBy: sum
+		sourceColumn: resenas
+
+		annotation SummarizationSetBy = Automatic
+
+	column resenas_en
+		dataType: int64
+		formatString: 0
+		lineageTag: 36bbb81c-4fe9-4e73-953d-6dbe9bb80dfe
+		summarizeBy: sum
+		sourceColumn: resenas_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column resenas_es
+		dataType: int64
+		formatString: 0
+		lineageTag: eeeca3bf-d860-4bac-9b5f-9a66582c2e81
+		summarizeBy: sum
+		sourceColumn: resenas_es
+
+		annotation SummarizationSetBy = Automatic
+
+	partition demanda_mensual = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents("E:\My Drive\Airbnb_Pricing\data\curated\demanda_mensual.parquet"))
+				in
+				  Source
+
+	annotation PBI_ResultType = Table
+

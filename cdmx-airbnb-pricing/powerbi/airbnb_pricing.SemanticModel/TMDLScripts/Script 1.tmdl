@@ -1,0 +1,400 @@
+createOrReplace
+
+	/// Dimensión compartida de alcaldías para filtrar simultáneamente las 4 tablas Parquet
+	table dim_alcaldia
+
+		column Alcaldia
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Alcaldia]
+
+		partition dim_alcaldia = calculated
+			mode: import
+			source = ```
+				DISTINCT(
+					UNION(
+						SELECTCOLUMNS(listings_pricing, "Alcaldia", listings_pricing[neighbourhood_cleansed]),
+						SELECTCOLUMNS(calendario_mensual, "Alcaldia", calendario_mensual[neighbourhood_cleansed]),
+						SELECTCOLUMNS(demanda_mensual, "Alcaldia", demanda_mensual[neighbourhood_cleansed]),
+						SELECTCOLUMNS(fricciones_resenas, "Alcaldia", fricciones_resenas[neighbourhood_cleansed])
+					)
+				)
+				```
+
+	/// Dimensión compartida de tipo de alojamiento (Entire home, Private room, etc.)
+	table dim_room_type
+
+		column 'Room Type'
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Room Type]
+
+		partition dim_room_type = calculated
+			mode: import
+			source = ```
+				DISTINCT(
+					UNION(
+						SELECTCOLUMNS(listings_pricing, "Room Type", listings_pricing[room_type]),
+						SELECTCOLUMNS(calendario_mensual, "Room Type", calendario_mensual[room_type]),
+						SELECTCOLUMNS(demanda_mensual, "Room Type", demanda_mensual[room_type]),
+						SELECTCOLUMNS(fricciones_resenas, "Room Type", fricciones_resenas[room_type])
+					)
+				)
+				```
+
+	/// Parámetro What-If: porcentaje de cierre de brecha hacia la mediana local (0% a 100%)
+	table 'Param Cierre Brecha'
+
+		measure 'Valor Cierre Brecha' = SELECTEDVALUE('Param Cierre Brecha'[Cierre Brecha], 0.5)
+			formatString: 0%
+
+		column 'Cierre Brecha'
+			dataType: double
+			formatString: 0%
+			summarizeBy: none
+			sourceColumn: [Value]
+
+		partition 'Param Cierre Brecha' = calculated
+			mode: import
+			source = GENERATESERIES(0, 1, 0.1)
+
+	/// Parámetro What-If: sensibilidad de caída de ocupación al ajustar tarifas (-25% a 0%)
+	table 'Param Ajuste Ocupacion'
+
+		measure 'Valor Ajuste Ocupacion' = SELECTEDVALUE('Param Ajuste Ocupacion'[Ajuste Ocupacion], 0)
+			formatString: +0%;-0%;0%
+
+		column 'Ajuste Ocupacion'
+			dataType: double
+			formatString: +0%;-0%;0%
+			summarizeBy: none
+			sourceColumn: [Value]
+
+		partition 'Param Ajuste Ocupacion' = calculated
+			mode: import
+			source = GENERATESERIES(-0.25, 0, 0.05)
+
+	/// Catálogo central de medidas en USD (Banxico FIX promedio septiembre 2026: 17.26 MXN/USD)
+	table _Medidas
+
+		/// Tipo de cambio oficial de referencia Banxico FIX promedio septiembre 2026 (corte 23-sep-2026)
+		measure 'Tipo Cambio MXN_USD' = 17.26
+			formatString: 0.00
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Anuncios Activos' = COUNTROWS(listings_pricing)
+			formatString: #,##0
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Anuncios Con Demanda' = ```
+			CALCULATE(
+				COUNTROWS(listings_pricing),
+				listings_pricing[has_demand_l365d] = 1
+			)
+			```
+			formatString: #,##0
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Anuncios Margen Subir' = ```
+			CALCULATE(
+				COUNTROWS(listings_pricing),
+				listings_pricing[segmento_pricing] = "1. Margen para subir tarifa"
+			)
+			```
+			formatString: #,##0
+			displayFolder: 01. Pricing & Tarifa
+
+		/// Tarifa mediana nocturna en USD (se prefiere sobre la media para evitar sesgo de outliers)
+		measure 'Tarifa Mediana USD' = ```
+			DIVIDE(
+				MEDIAN(listings_pricing[price_mxn]),
+				[Tipo Cambio MXN_USD]
+			)
+			```
+			formatString: $#,##0
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Tarifa Promedio USD' = ```
+			DIVIDE(
+				AVERAGE(listings_pricing[price_mxn]),
+				[Tipo Cambio MXN_USD]
+			)
+			```
+			formatString: $#,##0
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Sesgo Promedio vs Mediana %' = ```
+			DIVIDE(
+				[Tarifa Promedio USD] - [Tarifa Mediana USD],
+				[Tarifa Mediana USD]
+			)
+			```
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Precio x Huesped Mediano USD' = ```
+			DIVIDE(
+				MEDIAN(listings_pricing[price_per_guest_mxn]),
+				[Tipo Cambio MXN_USD]
+			)
+			```
+			formatString: $#,##0
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Ocupacion Promedio %' = AVERAGE(listings_pricing[occupancy_rate])
+			formatString: 0.0%
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Ocupacion Mediana %' = MEDIAN(listings_pricing[occupancy_rate])
+			formatString: 0.0%
+			displayFolder: 01. Pricing & Tarifa
+
+		/// Ingreso diario estimado por noche disponible (combina tarifa y ocupación)
+		measure 'RevPAN Mediano USD' = ```
+			DIVIDE(
+				MEDIAN(listings_pricing[revpan_mxn]),
+				[Tipo Cambio MXN_USD]
+			)
+			```
+			formatString: $#,##0.0
+			displayFolder: 01. Pricing & Tarifa
+
+		measure 'Ingreso Anual Est USD' = ```
+			DIVIDE(
+				SUM(listings_pricing[est_revenue_l365d_mxn]),
+				[Tipo Cambio MXN_USD]
+			)
+			```
+			formatString: $#,##0
+			displayFolder: 01. Pricing & Tarifa
+
+		measure '% Oferta' = ```
+			DIVIDE(
+				[Anuncios Activos],
+				CALCULATE(
+					[Anuncios Activos],
+					ALLSELECTED(dim_alcaldia),
+					ALLSELECTED(listings_pricing[segmento_pricing])
+				)
+			)
+			```
+			formatString: 0.0%
+			displayFolder: 02. Simulador & Participacion
+
+		measure '% Ingreso' = ```
+			DIVIDE(
+				[Ingreso Anual Est USD],
+				CALCULATE(
+					[Ingreso Anual Est USD],
+					ALLSELECTED(dim_alcaldia),
+					ALLSELECTED(listings_pricing[segmento_pricing])
+				)
+			)
+			```
+			formatString: 0.0%
+			displayFolder: 02. Simulador & Participacion
+
+		/// Escenario base precalculado: cierre del 50% de brecha hacia la mediana local
+		measure 'Potencial Gradual Base USD' = ```
+			DIVIDE(
+				SUM(listings_pricing[potencial_ingreso_mxn]),
+				[Tipo Cambio MXN_USD]
+			)
+			```
+			formatString: +$#,##0;-$#,##0;$0
+			displayFolder: 02. Simulador & Participacion
+
+		/// Simulador interactivo conectado a los parámetros What-If de brecha y ocupación
+		measure 'Potencial Simulado USD' = ```
+			VAR FactorBrecha = [Valor Cierre Brecha]
+			VAR FactorOcc = 1 + [Valor Ajuste Ocupacion]
+			VAR PotencialMXN =
+				SUMX(
+					FILTER(
+						listings_pricing,
+						listings_pricing[segmento_pricing] = "1. Margen para subir tarifa"
+					),
+					VAR BrechaPrecio = MAX(0, listings_pricing[mediana_zona_mxn] - listings_pricing[price_mxn])
+					VAR PrecioNuevo = listings_pricing[price_mxn] + (BrechaPrecio * FactorBrecha)
+					VAR NochesNuevas = listings_pricing[est_occ_nights_l365d] * FactorOcc
+					VAR IngresoActual = listings_pricing[price_mxn] * listings_pricing[est_occ_nights_l365d]
+					VAR IngresoNuevo = PrecioNuevo * NochesNuevas
+					RETURN
+						IngresoNuevo - IngresoActual
+				)
+			RETURN
+				DIVIDE(PotencialMXN, [Tipo Cambio MXN_USD])
+			```
+			formatString: +$#,##0;-$#,##0;$0
+			displayFolder: 02. Simulador & Participacion
+
+		measure '% Upside Sobre Ingreso' = ```
+			DIVIDE(
+				[Potencial Simulado USD],
+				[Ingreso Anual Est USD]
+			)
+			```
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 02. Simulador & Participacion
+
+		/// Excluye 2024-09 y 2026-09 (meses parciales por fecha de corte 25-sep-2026)
+		measure 'Resenas Mensuales (Meses Completos)' = ```
+			CALCULATE(
+				SUM(demanda_mensual[resenas]),
+				demanda_mensual[year_month] >= "2024-10",
+				demanda_mensual[year_month] <= "2026-08"
+			)
+			```
+			formatString: #,##0
+			displayFolder: 03. Demanda & Resenas
+
+		measure '% Resenas Ingles' = ```
+			CALCULATE(
+				DIVIDE(
+					SUM(demanda_mensual[resenas_en]),
+					SUM(demanda_mensual[resenas])
+				),
+				demanda_mensual[year_month] >= "2024-10",
+				demanda_mensual[year_month] <= "2026-08"
+			)
+			```
+			formatString: 0.0%
+			displayFolder: 03. Demanda & Resenas
+
+		/// Denominador sin duplicar al agregar los 4 temas de la tabla larga fricciones_resenas
+		measure 'Resenas L12M Fricciones' = ```
+			SUMX(
+				SUMMARIZE(
+					fricciones_resenas,
+					fricciones_resenas[neighbourhood_cleansed],
+					fricciones_resenas[room_type],
+					fricciones_resenas[segmento_pricing],
+					"_resenas", MAX(fricciones_resenas[resenas_l12m])
+				),
+				[_resenas]
+			)
+			```
+			formatString: #,##0
+			displayFolder: 03. Demanda & Resenas
+
+		measure 'Tasa Friccion %' = ```
+			DIVIDE(
+				SUM(fricciones_resenas[menciones]),
+				[Resenas L12M Fricciones]
+			)
+			```
+			formatString: 0.00%
+			displayFolder: 03. Demanda & Resenas
+
+		measure 'Tasa Bloqueo Futuro %' = ```
+			DIVIDE(
+				SUM(calendario_mensual[dias_no_disponibles]),
+				SUM(calendario_mensual[dias_totales])
+			)
+			```
+			formatString: 0.0%
+			displayFolder: 04. Calendario Futuro
+
+		measure 'Bloqueo Fin de Semana %' = ```
+			CALCULATE(
+				[Tasa Bloqueo Futuro %],
+				calendario_mensual[es_fin_semana] = 1
+			)
+			```
+			formatString: 0.0%
+			displayFolder: 04. Calendario Futuro
+
+		measure 'Bloqueo Entre Semana %' = ```
+			CALCULATE(
+				[Tasa Bloqueo Futuro %],
+				calendario_mensual[es_fin_semana] = 0
+			)
+			```
+			formatString: 0.0%
+			displayFolder: 04. Calendario Futuro
+
+		measure 'Brecha Bloqueo FDS (pp)' = [Bloqueo Fin de Semana %] - [Bloqueo Entre Semana %]
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 04. Calendario Futuro
+
+		/// Color semántico sincronizado con Figma y Theme.json para formato condicional (fx)
+		measure 'Color Segmento Pricing' = ```
+			SWITCH(
+				SELECTEDVALUE(listings_pricing[segmento_pricing]),
+				"1. Margen para subir tarifa", "#0F766E",
+				"2. Buen desempeño", "#1E3A5F",
+				"3. Revisar tarifa / valor", "#DC4C5E",
+				"4. Baja tracción", "#D97706",
+				"5. Sin demanda reciente", "#94A3B8",
+				"#64748B"
+			)
+			```
+			displayFolder: 05. Formato Condicional
+
+		measure 'Subtitulo KPI Tarifa' = ```
+			"vs. " & FORMAT([Tarifa Promedio USD], "$#,##0") & " USD promedio (" & FORMAT([Sesgo Promedio vs Mediana %], "+0.0%;-0.0%") & " sesgo)"
+			```
+			displayFolder: 05. Formato Condicional
+
+		measure 'Subtitulo KPI RevPAN' = ```
+			"Ocupación prom. " & FORMAT([Ocupacion Promedio %], "0.0%") & " · " & FORMAT([Anuncios Activos], "#,##0") & " anuncios"
+			```
+			displayFolder: 05. Formato Condicional
+
+		measure 'Subtitulo KPI Potencial' = ```
+			FORMAT([% Upside Sobre Ingreso], "+0.0%;-0.0%") & " sobre ingreso · " & FORMAT([Anuncios Margen Subir], "#,##0") & " anuncios"
+			```
+			displayFolder: 05. Formato Condicional
+
+		column _placeholder
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [_placeholder]
+
+		partition _Medidas = calculated
+			mode: import
+			source = ROW("_placeholder", 1)
+
+	relationship 10000000-0000-4000-8000-000000000001
+		fromColumn: listings_pricing.neighbourhood_cleansed
+		toColumn: dim_alcaldia.Alcaldia
+		crossFilteringBehavior: oneDirection
+
+	relationship 10000000-0000-4000-8000-000000000002
+		fromColumn: calendario_mensual.neighbourhood_cleansed
+		toColumn: dim_alcaldia.Alcaldia
+		crossFilteringBehavior: oneDirection
+
+	relationship 10000000-0000-4000-8000-000000000003
+		fromColumn: demanda_mensual.neighbourhood_cleansed
+		toColumn: dim_alcaldia.Alcaldia
+		crossFilteringBehavior: oneDirection
+
+	relationship 10000000-0000-4000-8000-000000000004
+		fromColumn: fricciones_resenas.neighbourhood_cleansed
+		toColumn: dim_alcaldia.Alcaldia
+		crossFilteringBehavior: oneDirection
+
+	relationship 10000000-0000-4000-8000-000000000005
+		fromColumn: listings_pricing.room_type
+		toColumn: dim_room_type.'Room Type'
+		crossFilteringBehavior: oneDirection
+
+	relationship 10000000-0000-4000-8000-000000000006
+		fromColumn: calendario_mensual.room_type
+		toColumn: dim_room_type.'Room Type'
+		crossFilteringBehavior: oneDirection
+
+	relationship 10000000-0000-4000-8000-000000000007
+		fromColumn: demanda_mensual.room_type
+		toColumn: dim_room_type.'Room Type'
+		crossFilteringBehavior: oneDirection
+
+	relationship 10000000-0000-4000-8000-000000000008
+		fromColumn: fricciones_resenas.room_type
+		toColumn: dim_room_type.'Room Type'
+		crossFilteringBehavior: oneDirection

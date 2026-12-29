@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDMX Pricing Intelligence — Vista Previa UX/UI (Power BI)</title>
+  <style>
+    :root {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --ink: #111827;
+      --muted: #64748B;
+      --subtle: #94A3B8;
+      --slate: #1E3A5F;
+      --teal: #0F766E;
+      --teal-soft: #E6F4F1;
+      --coral: #DC4C5E;
+      --amber: #D97706;
+      --blue: #2563EB;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, Arial, sans-serif;
+      background: #E9EDF2;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .canvas {
+      width: 1440px;
+      min-height: 810px;
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 20px 24px 16px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .fx-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .tabs {
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 10px;
+      display: flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr 1.9fr;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .filter-item { border-right: 1px solid var(--border); padding-right: 12px; }
+    .filter-item:last-child { border-right: none; padding-right: 0; }
+    .filter-label { font-size: 9px; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
+    .filter-val { font-size: 12px; font-weight: 600; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+    .sim-box {
+      background: #F0FDFA;
+      border: 1px solid #CCFBF1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .sim-control { flex: 1; }
+    .sim-control label { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; color: var(--teal); margin-bottom: 2px; }
+    .sim-control input[type=range] { width: 100%; accent-color: var(--teal); cursor: pointer; height: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px 12px;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.accent-teal { border-color: #99F6E4; }
+    .kpi-card.accent-coral { border-color: #FECDD3; }
+    .kpi-bar { position: absolute; top: 0; left: 16px; width: 54px; height: 3px; border-radius: 2px; }
+    .kpi-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 28px; font-weight: 700; letter-spacing: -0.6px; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+    .kpi-sub strong { color: var(--ink); font-weight: 600; }
+    .row-mid-v1 { display: grid; grid-template-columns: 1.48fr 1fr; gap: 16px; }
+    .row-bot-v1 { display: grid; grid-template-columns: 1.16fr 1fr; gap: 16px; }
+    .row-bot-v2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .card-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .legend { display: flex; gap: 10px; font-size: 10px; color: #475569; align-items: center; }
+    .legend span { display: flex; align-items: center; gap: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { text-align: left; font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; padding: 4px 6px; border-bottom: 1px solid #E2E8F0; }
+    td { padding: 5.5px 6px; border-bottom: 1px solid #F1F5F9; color: #1E293B; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar-track { background: #F1F5F9; height: 7px; border-radius: 4px; overflow: hidden; width: 78px; display: inline-block; vertical-align: middle; margin-right: 5px; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .pill-highlight { background: var(--teal-soft); color: var(--teal); font-weight: 700; padding: 1px 6px; border-radius: 999px; font-size: 10px; }
+    .heat-cell { text-align: center; font-weight: 700; border-radius: 6px; padding: 6px 4px; font-variant-numeric: tabular-nums; }
+    .host-row { display: grid; grid-template-columns: 150px 1fr 78px; align-items: center; gap: 10px; margin-bottom: 11px; font-size: 11.5px; }
+    .host-bar-bg { background: #F1F5F9; height: 22px; border-radius: 6px; overflow: hidden; }
+    .host-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; color: #FFF; font-size: 10.5px; font-weight: 600; }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: var(--subtle);
+      margin-top: auto;
+      padding-top: 2px;
+    }
+    .view { display: none; flex-direction: column; gap: 14px; }
+    .view.active { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <div class="badge">CDMX · AIRBNB DATA</div>
+        <h1 id="pageTitle">CDMX Pricing Intelligence — Tarifas y Mix</h1>
+      </div>
+      <div class="header-right">
+        <div class="fx-pill"><span class="dot" style="background:var(--teal)"></span>USD · Banxico FIX 17.26</div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchView('v1', this)">Pricing y Mix</button>
+          <button class="tab-btn" onclick="switchView('v2', this)">Demanda y Reseñas</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VISTA 1 ================= -->
+    <div id="v1" class="view active">
+      <div class="filter-bar">
+        <div class="filter-item"><div class="filter-label">Alcaldía</div><div class="filter-val">Todas (16) <span>▾</span></div></div>
+        <div class="filter-item"><div class="filter-label">Tipo de alojamiento</div><div class="filter-val">Todos <span>▾</span></div></div>
+        <div class="filter-item"><div class="filter-label">Tipo de estancia</div><div class="filter-val">Todas <span>▾</span></div></div>
+        <div class="filter-item"><div class="filter-label">Perfil de anfitrión</div><div class="filter-val">Todos <span>▾</span></div></div>
+        <div class="sim-box">
+          <div class="sim-control">
+            <label><span>Cierre brecha</span><span id="gapVal">50%</span></label>
+            <input id="gapSlider" type="range" min="10" max="100" step="10" value="50" oninput="updateSim()" />
+          </div>
+          <div class="sim-control">
+            <label><span>Ajuste ocupación</span><span id="occVal">0%</span></label>
+            <input id="occSlider" type="range" min="-25" max="0" step="5" value="0" oninput="updateSim()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-bar" style="background:var(--slate)"></div>
+          <div class="kpi-kicker">Tarifa Mediana (ADR)</div>
+          <div class="kpi-val">$87 <span style="font-size:14px;font-weight:600;color:var(--muted)">USD</span></div>
+          <div class="kpi-sub">vs. <strong>$112 USD</strong> promedio (+29.4% sesgo)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-bar" style="background:var(--slate)"></div>
+          <div class="kpi-kicker">RevPAN Mediano · Ocupación</div>
+          <div class="kpi-val">$13.0 <span style="font-size:14px;font-weight:600;color:var(--muted)">USD/noche</span></div>
+          <div class="kpi-sub">Ocupación prom. <strong>24.6%</strong> · 28,074 anuncios</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-bar" style="background:var(--muted)"></div>
+          <div class="kpi-kicker">Ingreso Anual Estimado</div>
+          <div class="kpi-val">$263.0M <span style="font-size:14px;font-weight:600;color:var(--muted)">USD</span></div>
+          <div class="kpi-sub"><strong>77.0%</strong> concentrado en Cuauhtémoc + M. Hidalgo</div>
+        </div>
+        <div class="kpi-card accent-teal">
+          <div class="kpi-bar" style="background:var(--teal);width:72px"></div>
+          <div class="kpi-kicker" style="color:var(--teal)">Potencial Gradual de Tarifa</div>
+          <div class="kpi-val" style="color:var(--teal)" id="simPotVal">+$14.1M <span style="font-size:14px;font-weight:600">USD</span></div>
+          <div class="kpi-sub"><strong id="simUpsidePct">+5.4%</strong> sobre ingreso · 6,215 anuncios (52.6% occ.)</div>
+        </div>
+      </div>
+
+      <div class="row-mid-v1">
+        <!-- Matriz Cuadrantes -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Segmentos Precio vs. Ocupación (frente a mediana local)</div>
+              <div class="card-sub">22.1% de la oferta tiene 52.6% de ocupación cobrando $63 USD — oportunidad directa de ajuste gradual</div>
+            </div>
+            <div class="legend">
+              <span><i class="dot" style="background:var(--teal)"></i>Subir</span>
+              <span><i class="dot" style="background:var(--slate)"></i>Líder</span>
+              <span><i class="dot" style="background:var(--coral)"></i>Revisar</span>
+              <span><i class="dot" style="background:var(--amber)"></i>Baja tracc.</span>
+            </div>
+          </div>
+          <svg width="100%" height="182" viewBox="0 0 770 182">
+            <!-- Fondos cuadrantes suaves -->
+            <rect x="64" y="10" width="335" height="72" fill="#F0FDFA" rx="4"/>
+            <rect x="403" y="10" width="347" height="72" fill="#F8FAFC" rx="4"/>
+            <rect x="64" y="86" width="335" height="66" fill="#FFFBEB" rx="4"/>
+            <rect x="403" y="86" width="347" height="66" fill="#FFF1F2" rx="4"/>
+            <!-- Líneas de mediana -->
+            <line x1="401" y1="10" x2="401" y2="152" stroke="#94A3B8" stroke-dasharray="4 4" stroke-width="1.2"/>
+            <line x1="64" y1="84" x2="750" y2="84" stroke="#94A3B8" stroke-dasharray="4 4" stroke-width="1.2"/>
+            <!-- Ejes -->
+            <text x="20" y="84" font-size="9.5" fill="#64748B" transform="rotate(-90 20 84)" text-anchor="middle" font-weight="600">Ocupación Mediana (%)</text>
+            <text x="56" y="22" font-size="9" fill="#64748B" text-anchor="end">60%</text>
+            <text x="56" y="87" font-size="9" fill="#64748B" text-anchor="end">28%</text>
+            <text x="56" y="150" font-size="9" fill="#64748B" text-anchor="end">0%</text>
+            <text x="401" y="172" font-size="9.5" fill="#64748B" text-anchor="middle" font-weight="600">Tarifa Mediana USD (ADR) · Mediana CDMX: $87</text>
+
+            <!-- Burbujas reales por segmento (tamaño proporcional a % ingreso) -->
+            <!-- 1. Subir tarifa: $63, 52.6%, 28.4% ing -->
+            <circle cx="235" cy="38" r="24" fill="#0F766E" fill-opacity="0.88"/>
+            <text x="235" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF">$63</text>
+            <text x="235" y="48" text-anchor="middle" font-size="9" fill="#CCFBF1">52.6% occ</text>
+            <text x="270" y="34" font-size="10.5" font-weight="700" fill="#0F766E">Margen para subir (22.1%)</text>
+            <text x="270" y="47" font-size="9.5" fill="#475569">RevPAN $31 · 28.4% del ingreso</text>
+
+            <!-- 2. Buen desempeño: $125, 47.7%, 50.9% ing -->
+            <circle cx="560" cy="46" r="32" fill="#1E3A5F" fill-opacity="0.92"/>
+            <text x="560" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">$125</text>
+            <text x="560" y="57" text-anchor="middle" font-size="9.5" fill="#CBD5E1">47.7% occ</text>
+            <text x="602" y="40" font-size="10.5" font-weight="700" fill="#1E3A5F">Buen desempeño (18.6%)</text>
+            <text x="602" y="53" font-size="9.5" fill="#475569">RevPAN $61 · 50.9% ingreso</text>
+
+            <!-- 3. Revisar tarifa: $131, 8.2%, 15.1% ing -->
+            <circle cx="590" cy="126" r="18" fill="#DC4C5E" fill-opacity="0.88"/>
+            <text x="590" y="129" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFF">$131</text>
+            <text x="618" y="122" font-size="10.5" font-weight="700" fill="#DC4C5E">Revisar tarifa (21.3%)</text>
+            <text x="618" y="135" font-size="9.5" fill="#475569">8.2% occ · RevPAN $11</text>
+
+            <!-- 4. Baja tracción: $67, 9.9%, 5.6% ing -->
+            <circle cx="255" cy="124" r="13" fill="#D97706" fill-opacity="0.88"/>
+            <text x="255" y="127" text-anchor="middle" font-size="9" font-weight="700" fill="#FFF">$67</text>
+            <text x="278" y="121" font-size="10.5" font-weight="700" fill="#B45309">Baja tracción (17.6%)</text>
+            <text x="278" y="134" font-size="9.5" fill="#475569">9.9% occ · RevPAN $6</text>
+
+            <text x="744" y="148" text-anchor="end" font-size="9" fill="#94A3B8">*20.4% adicional (5,719) sin demanda reciente</text>
+          </svg>
+        </div>
+
+        <!-- Mix Alcaldías -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Mix por Alcaldía: Oferta, Ingreso y RevPAN</div>
+              <div class="card-sub">Venustiano Carranza e Iztacalco lideran ocupación (&gt;31%)</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Alcaldía</th>
+                <th class="num">% Oferta</th>
+                <th>% Ingreso</th>
+                <th class="num">Occ.</th>
+                <th class="num">RevPAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Cuauhtémoc</strong></td><td class="num">46.6%</td><td><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--slate)"></div></div><strong>58.4%</strong></td><td class="num">28.2%</td><td class="num"><strong>$19.2</strong></td></tr>
+              <tr><td><strong>Miguel Hidalgo</strong></td><td class="num">15.4%</td><td><div class="bar-track"><div class="bar-fill" style="width:32%;background:var(--slate)"></div></div>18.6%</td><td class="num">24.2%</td><td class="num">$17.2</td></tr>
+              <tr><td>Benito Juárez</td><td class="num">11.3%</td><td><div class="bar-track"><div class="bar-fill" style="width:13%;background:#64748B"></div></div>7.5%</td><td class="num">20.8%</td><td class="num">$8.5</td></tr>
+              <tr><td>Coyoacán</td><td class="num">7.3%</td><td><div class="bar-track"><div class="bar-fill" style="width:7%;background:#94A3B8"></div></div>4.0%</td><td class="num">17.2%</td><td class="num">$5.4</td></tr>
+              <tr><td><strong>Ven. Carranza</strong></td><td class="num">3.7%</td><td><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--teal)"></div></div>3.2%</td><td class="num"><span class="pill-highlight">33.8%</span></td><td class="num"><strong>$16.7</strong></td></tr>
+              <tr><td><strong>Iztacalco</strong></td><td class="num">2.0%</td><td><div class="bar-track"><div class="bar-fill" style="width:4%;background:var(--teal)"></div></div>1.8%</td><td class="num"><span class="pill-highlight">31.9%</span></td><td class="num"><strong>$16.7</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row-bot-v1">
+        <!-- Heatmap Capacidad x Estancia -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">RevPAN por Capacidad y Estancia Mínima (USD)</div>
+              <div class="card-sub">Exigir 3–6 noches mínimas recorta el RevPAN entre −47% y −64% en todos los tamaños</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Capacidad</th>
+                <th class="num">Precio / Pax</th>
+                <th style="text-align:center">1–2 noches</th>
+                <th style="text-align:center">3–6 noches</th>
+                <th style="text-align:center">7–29 noches</th>
+                <th style="text-align:center">30+ noches</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1–2 huéspedes</strong></td><td class="num">$35</td>
+                <td><div class="heat-cell" style="background:#CCFBF1;color:#0F766E">$8.0</div></td>
+                <td><div class="heat-cell" style="background:#F1F5F9;color:#475569">$2.8</div></td>
+                <td><div class="heat-cell" style="background:#F8FAFC;color:#94A3B8">$0.0</div></td>
+                <td><div class="heat-cell" style="background:#F8FAFC;color:#94A3B8">$0.0</div></td>
+              </tr>
+              <tr>
+                <td><strong>3–4 huéspedes</strong></td><td class="num">$28</td>
+                <td><div class="heat-cell" style="background:#5EEAD4;color:#115E59">$21.3</div></td>
+                <td><div class="heat-cell" style="background:#CCFBF1;color:#0F766E">$11.4</div></td>
+                <td><div class="heat-cell" style="background:#F1F5F9;color:#475569">$3.1</div></td>
+                <td><div class="heat-cell" style="background:#F8FAFC;color:#94A3B8">$0.0</div></td>
+              </tr>
+              <tr>
+                <td><strong>5–6 huéspedes</strong></td><td class="num">$23</td>
+                <td><div class="heat-cell" style="background:#14B8A6;color:#FFF">$33.6</div></td>
+                <td><div class="heat-cell" style="background:#99F6E4;color:#0F766E">$12.7</div></td>
+                <td><div class="heat-cell" style="background:#F8FAFC;color:#94A3B8">$0.0</div></td>
+                <td><div class="heat-cell" style="background:#F8FAFC;color:#94A3B8">$0.0</div></td>
+              </tr>
+              <tr>
+                <td><strong>7+ huéspedes</strong></td><td class="num">$23</td>
+                <td><div class="heat-cell" style="background:#0F766E;color:#FFF">$44.3</div></td>
+                <td><div class="heat-cell" style="background:#5EEAD4;color:#115E59">$16.3</div></td>
+                <td><div class="heat-cell" style="background:#F8FAFC;color:#94A3B8">$0.0</div></td>
+                <td><div class="heat-cell" style="background:#F8FAFC;color:#94A3B8">$0.0</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Perfil de Anfitrión -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Rendimiento por Perfil de Anfitrión (RevPAN USD)</div>
+              <div class="card-sub">Grandes operadores (21+) casi duplican el RevPAN (+93%) frente a individuales</div>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <div class="host-row">
+              <div><strong>Gran operador (21+)</strong><br><span style="font-size:9.5px;color:var(--muted)">16.9% oferta · 28.4% occ</span></div>
+              <div class="host-bar-bg"><div class="host-bar" style="width:100%;background:var(--slate)">ADR $104</div></div>
+              <div style="text-align:right;font-weight:700;color:var(--slate)">$18.6 USD</div>
+            </div>
+            <div class="host-row">
+              <div><strong>Profesional (6–20)</strong><br><span style="font-size:9.5px;color:var(--muted)">24.9% oferta · 25.9% occ</span></div>
+              <div class="host-bar-bg"><div class="host-bar" style="width:75%;background:#335C81">ADR $86</div></div>
+              <div style="text-align:right;font-weight:700">$13.9 USD</div>
+            </div>
+            <div class="host-row">
+              <div><strong>Pequeño (2–5)</strong><br><span style="font-size:9.5px;color:var(--muted)">29.2% oferta · 25.3% occ</span></div>
+              <div class="host-bar-bg"><div class="host-bar" style="width:66%;background:#64748B">ADR $77</div></div>
+              <div style="text-align:right;font-weight:700">$12.2 USD</div>
+            </div>
+            <div class="host-row" style="margin-bottom:0">
+              <div><strong>Individual (1)</strong><br><span style="font-size:9.5px;color:var(--muted)">28.9% oferta · 20.6% occ</span></div>
+              <div class="host-bar-bg"><div class="host-bar" style="width:52%;background:#94A3B8">ADR $87</div></div>
+              <div style="text-align:right;font-weight:700;color:var(--muted)">$9.6 USD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VISTA 2 ================= -->
+    <div id="v2" class="view">
+      <div class="filter-bar" style="grid-template-columns: 1fr 1fr 1fr 1.5fr;">
+        <div class="filter-item"><div class="filter-label">Alcaldía</div><div class="filter-val">Todas (16) <span>▾</span></div></div>
+        <div class="filter-item"><div class="filter-label">Tipo de alojamiento</div><div class="filter-val">Todos <span>▾</span></div></div>
+        <div class="filter-item"><div class="filter-label">Segmento de pricing</div><div class="filter-val">Todos con demanda <span>▾</span></div></div>
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:600;color:#475569;text-align:center">
+          Serie histórica en meses completos: Oct 2024 – Ago 2026
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-bar" style="background:var(--slate)"></div>
+          <div class="kpi-kicker">Reseñas Válidas (L12M)</div>
+          <div class="kpi-val">488.8k</div>
+          <div class="kpi-sub">de <strong>1.79M</strong> históricas (sin cancelaciones auto.)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-bar" style="background:var(--blue)"></div>
+          <div class="kpi-kicker">Demanda en Inglés (L12M)</div>
+          <div class="kpi-val" style="color:var(--blue)">25.8%</div>
+          <div class="kpi-sub">Sube a <strong>33%–35%</strong> en Ene–Feb · 56.8% ES</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-bar" style="background:var(--teal)"></div>
+          <div class="kpi-kicker">Mes Pico de Demanda</div>
+          <div class="kpi-val">Ago 2026</div>
+          <div class="kpi-sub"><strong>52,150 reseñas</strong> (+60% YoY vs. Ago 2025)</div>
+        </div>
+        <div class="kpi-card accent-coral">
+          <div class="kpi-bar" style="background:var(--coral);width:64px"></div>
+          <div class="kpi-kicker" style="color:var(--coral)">Principal Fricción Operativa</div>
+          <div class="kpi-val" style="color:var(--coral)">Limpieza & Ruido</div>
+          <div class="kpi-sub"><strong>12–20×</strong> más menciones que quejas de precio</div>
+        </div>
+      </div>
+
+      <!-- Serie temporal real (Oct 2024 - Ago 2026) -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Estacionalidad Real de Demanda y Mix Internacional (Oct 2024 – Ago 2026)</div>
+            <div class="card-sub">Reseñas mensuales válidas (barras) vs. % en inglés (línea) · Picos en Nov–Dic y récord en Ago 2026; repunte inglés en Ene–Feb y Jun 2026</div>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--slate);border-radius:2px"></i>Reseñas mensuales</span>
+            <span><i class="dot" style="background:var(--blue)"></i>% Inglés</span>
+          </div>
+        </div>
+        <svg id="demandChart" width="100%" height="168" viewBox="0 0 1350 168"></svg>
+      </div>
+
+      <div class="row-bot-v2">
+        <!-- Fricciones por segmento -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Motivos de Fricción en Reseñas (L12M) por Segmento de Precio</div>
+              <div class="card-sub">Baja tracción acumula +74% más quejas de limpieza y 2× en comunicación/precio que Buen desempeño</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Segmento de Pricing</th>
+                <th class="num">Reseñas L12M</th>
+                <th class="num">Limpieza</th>
+                <th class="num">Ruido</th>
+                <th class="num">Comunicación</th>
+                <th class="num">Precio/Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="dot" style="background:var(--slate);margin-right:6px"></span><strong>2. Buen desempeño</strong></td><td class="num">178,152</td><td class="num" style="color:var(--teal);font-weight:700">0.93%</td><td class="num">1.11%</td><td class="num">0.12%</td><td class="num">0.06%</td></tr>
+              <tr><td><span class="dot" style="background:var(--teal);margin-right:6px"></span><strong>1. Margen para subir</strong></td><td class="num">237,055</td><td class="num">1.27%</td><td class="num">1.23%</td><td class="num">0.09%</td><td class="num" style="color:var(--teal);font-weight:700">0.05%</td></tr>
+              <tr><td><span class="dot" style="background:var(--coral);margin-right:6px"></span><strong>3. Revisar tarifa / valor</strong></td><td class="num">39,692</td><td class="num">1.26%</td><td class="num">1.24%</td><td class="num" style="color:var(--coral);font-weight:700">0.19%</td><td class="num" style="color:var(--coral);font-weight:700">0.10%</td></tr>
+              <tr><td><span class="dot" style="background:var(--amber);margin-right:6px"></span><strong>4. Baja tracción</strong></td><td class="num">33,928</td><td class="num" style="color:var(--coral);font-weight:700">1.62%</td><td class="num">1.17%</td><td class="num" style="color:var(--coral);font-weight:700">0.20%</td><td class="num" style="color:var(--coral);font-weight:700">0.10%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Panel Calendario -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Presión de Disponibilidad Futura (Calendario — 11.1M días)</div>
+              <div class="card-sub">Noches Vie–Sáb vs. Dom–Jue (en Power BI se conecta directo a calendario_mensual.parquet)</div>
+            </div>
+          </div>
+          <div style="background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;padding:18px 20px;margin-top:6px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--slate)">Visual conectado en Power BI Desktop</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.5">
+              Gráfico de 2 líneas sobre <code>calendario_mensual.parquet</code>:<br>
+              • <strong>Eje X:</strong> <code>year_month</code> (próximos 12 meses)<br>
+              • <strong>Series:</strong> <code>[Bloqueo Fin de Semana %]</code> (Coral) vs. <code>[Bloqueo Entre Semana %]</code> (Slate)<br>
+              • <em>Nota metodológica:</em> en el corte Sep-2026 Inside Airbnb omitió tarifas diarias en <code>calendar.csv.gz</code>, por lo que esta vista mide presión de disponibilidad futura.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Fuente: Inside Airbnb CDMX (corte 23-sep-2026) · 28,074 anuncios activos · USD (Banxico FIX sep-2026: 17.26 MXN/USD) · Ocupación estimada con tope 255 noches/año</span>
+      <strong>CDMX Pricing Intelligence</strong>
+    </div>
+  </div>
+
+  <script>
+    function switchView(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      document.getElementById('pageTitle').textContent = id === 'v1'
+        ? 'CDMX Pricing Intelligence — Tarifas y Mix'
+        : 'CDMX Pricing Intelligence — Demanda y Experiencia';
+    }
+
+    // Simulador aproximado en tiempo real calibrado sobre los 6,215 anuncios del segmento Subir Tarifa
+    // Base real: ingreso actual segmento = $74.7M USD (28.4% de $263M), potencial a 50% cierre y 0% caida occ = $14.11M USD
+    function updateSim() {
+      const gap = Number(document.getElementById('gapSlider').value) / 100;
+      const occDelta = Number(document.getElementById('occSlider').value) / 100;
+      document.getElementById('gapVal').textContent = Math.round(gap * 100) + '%';
+      document.getElementById('occVal').textContent = Math.round(occDelta * 100) + '%';
+
+      const baseSegRev = 74.69;
+      const fullGapAdd = 28.22; // 100% cierre a 0% caida occ
+      const newRev = (baseSegRev + fullGapAdd * gap) * (1 + occDelta);
+      const netDelta = newRev - baseSegRev;
+      const pctTotal = (netDelta / 262.98) * 100;
+
+      const sign = netDelta >= 0 ? '+' : '';
+      const el = document.getElementById('simPotVal');
+      el.innerHTML = `${sign}$${netDelta.toFixed(1)}M <span style="font-size:14px;font-weight:600">USD</span>`;
+      el.style.color = netDelta >= 0 ? '#0F766E' : '#DC4C5E';
+      document.getElementById('simUpsidePct').textContent = `${sign}${pctTotal.toFixed(1)}%`;
+    }
+
+    // Dibuja la serie real de demanda (Oct 2024 - Ago 2026)
+    const demandData = [
+      ['24-10',28168,27.1],['24-11',31998,30.7],['24-12',28066,27.5],
+      ['25-01',26527,34.9],['25-02',29300,33.9],['25-03',34628,31.7],
+      ['25-04',34113,27.4],['25-05',26614,31.8],['25-06',28774,26.6],
+      ['25-07',28815,26.8],['25-08',32529,21.3],['25-09',35481,21.4],
+      ['25-10',35680,24.9],['25-11',43212,28.3],['25-12',46079,22.2],
+      ['26-01',34317,30.7],['26-02',38725,33.0],['26-03',38486,30.3],
+      ['26-04',42812,24.8],['26-05',43932,21.9],['26-06',40967,27.8],
+      ['26-07',41140,26.8],['26-08',52150,19.7]
+    ];
+    (function renderDemand() {
+      const svg = document.getElementById('demandChart');
+      const padL = 42, padR = 42, padT = 18, padB = 26;
+      const w = 1350 - padL - padR, h = 168 - padT - padB;
+      const maxRev = 56000, maxEn = 40;
+      const step = w / demandData.length;
+      let html = '';
+      // Gridlines
+      [0, 25000, 50000].forEach(v => {
+        const y = padT + h - (v / maxRev) * h;
+        html += `<line x1="${padL}" y1="${y}" x2="${1350 - padR}" y2="${y}" stroke="#EEF2F6" stroke-dasharray="3 3"/>`;
+        html += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#94A3B8">${v === 0 ? '0' : (v/1000)+'k'}</text>`;
+      });
+      // Bars
+      let pts = [];
+      demandData.forEach(([m, rev, en], i) => {
+        const x = padL + i * step + step * 0.18;
+        const bw = step * 0.64;
+        const bh = (rev / maxRev) * h;
+        const y = padT + h - bh;
+        const fill = m === '26-08' ? '#0F766E' : '#1E3A5F';
+        const op = m === '26-08' ? '0.95' : '0.82';
+        html += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" fill-opacity="${op}"/>`;
+        if (i % 2 === 0 || m === '26-08') {
+          html += `<text x="${(x + bw/2).toFixed(1)}" y="${padT + h + 15}" text-anchor="middle" font-size="9" fill="#64748B">${m}</text>`;
+        }
+        if (m === '26-08' || m === '25-12') {
+          html += `<text x="${(x + bw/2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="${fill}">${(rev/1000).toFixed(1)}k</text>`;
+        }
+        const lx = x + bw / 2;
+        const ly = padT + h - (en / maxEn) * h;
+        pts.push([lx, ly, en, m]);
+      });
+      // Line % English
+      const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      html += `<path d="${d}" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      pts.forEach(([lx, ly, en, m]) => {
+        html += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>`;
+        if (m === '25-01' || m === '26-02' || m === '26-06') {
+          html += `<text x="${lx.toFixed(1)}" y="${(ly - 6).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2563EB">${en}%</text>`;
+        }
+      });
+      svg.innerHTML = html;
+    })();
+  </script>
+</body>
+</html>

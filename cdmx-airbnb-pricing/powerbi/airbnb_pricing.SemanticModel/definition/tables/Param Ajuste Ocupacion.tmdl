@@ -1,0 +1,19 @@
+/// Parámetro What-If: sensibilidad de caída de ocupación al ajustar tarifas (-25% a 0%)
+table 'Param Ajuste Ocupacion'
+	lineageTag: d199b438-0626-48e0-b446-4b70afaa9d15
+
+	measure 'Valor Ajuste Ocupacion' = SELECTEDVALUE('Param Ajuste Ocupacion'[Ajuste Ocupacion], 0)
+		formatString: +0%;-0%;0%
+		lineageTag: 9553463b-f038-4abc-bd72-7943335f2b10
+
+	column 'Ajuste Ocupacion'
+		dataType: double
+		formatString: +0%;-0%;0%
+		lineageTag: ae1b08fc-a8dc-45ed-b441-75c65ce0d619
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Param Ajuste Ocupacion' = calculated
+		mode: import
+		source = GENERATESERIES(-0.25, 0, 0.05)
+

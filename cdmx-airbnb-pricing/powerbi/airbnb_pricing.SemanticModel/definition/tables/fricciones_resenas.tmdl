@@ -1,0 +1,73 @@
+table fricciones_resenas
+	lineageTag: 46fd876d-631f-41bb-ae72-19a7042fb139
+
+	column neighbourhood_cleansed
+		dataType: string
+		lineageTag: 28e3738a-3cc6-4524-85e5-546a79cf4ec9
+		summarizeBy: none
+		sourceColumn: neighbourhood_cleansed
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type
+		dataType: string
+		lineageTag: 89640c46-e95d-4ddb-8fbf-7356aedef120
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column segmento_pricing
+		dataType: string
+		lineageTag: 2c260604-6e54-4caa-b8a5-204f1ab30c1e
+		summarizeBy: none
+		sourceColumn: segmento_pricing
+
+		annotation SummarizationSetBy = Automatic
+
+	column resenas_l12m
+		dataType: int64
+		formatString: 0
+		lineageTag: 615e2ee0-47df-4f7a-bb6c-bbb0e9c9b75a
+		summarizeBy: sum
+		sourceColumn: resenas_l12m
+
+		annotation SummarizationSetBy = Automatic
+
+	column tema_friccion
+		dataType: string
+		lineageTag: e63cc758-1eb1-4cd5-a7a2-a18db81db2ec
+		summarizeBy: none
+		sourceColumn: tema_friccion
+
+		annotation SummarizationSetBy = Automatic
+
+	column menciones
+		dataType: int64
+		formatString: 0
+		lineageTag: 0507d581-4707-465b-b113-eed064056b28
+		summarizeBy: sum
+		sourceColumn: menciones
+
+		annotation SummarizationSetBy = Automatic
+
+	column tasa_mencion_pct
+		dataType: double
+		lineageTag: c9cf4ad3-2449-4795-9973-b90bd3175100
+		summarizeBy: sum
+		sourceColumn: tasa_mencion_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fricciones_resenas = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents("E:\My Drive\Airbnb_Pricing\data\curated\fricciones_resenas.parquet"))
+				in
+				  Source
+
+	annotation PBI_ResultType = Table
+

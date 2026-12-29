@@ -1,0 +1,92 @@
+table calendario_mensual
+	lineageTag: f1c44959-a8db-4645-8272-d38a4b2e716f
+
+	column year_month
+		dataType: string
+		lineageTag: a0779062-4158-4cc6-82f7-a7a1c8f324bf
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood_cleansed
+		dataType: string
+		lineageTag: d85e9bb1-6481-4418-a8f1-1b24ead179b8
+		summarizeBy: none
+		sourceColumn: neighbourhood_cleansed
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type
+		dataType: string
+		lineageTag: 34bb87fe-2bb0-4098-a6cd-67b945dead30
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column es_fin_semana
+		dataType: int64
+		formatString: 0
+		lineageTag: ec13681a-e1d3-4800-b6be-c9818f6d20e3
+		summarizeBy: sum
+		sourceColumn: es_fin_semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_dia
+		dataType: string
+		lineageTag: e826d5fa-0dc3-40f3-850f-a64cc5c0cef0
+		summarizeBy: none
+		sourceColumn: tipo_dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_totales
+		dataType: int64
+		formatString: 0
+		lineageTag: 7bd91f37-9af8-4045-9a01-077b720b2aae
+		summarizeBy: sum
+		sourceColumn: dias_totales
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_no_disponibles
+		dataType: int64
+		formatString: 0
+		lineageTag: 14578e10-8218-4267-ab77-4c5ddc350c87
+		summarizeBy: sum
+		sourceColumn: dias_no_disponibles
+
+		annotation SummarizationSetBy = Automatic
+
+	column tasa_no_disponible
+		dataType: double
+		lineageTag: 783d93f2-0803-46c9-a1ae-bc6dccfa25aa
+		summarizeBy: sum
+		sourceColumn: tasa_no_disponible
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tarifa_mediana_cal_mxn
+		dataType: double
+		lineageTag: acb7ad01-70b8-4856-8b53-6c5317158fd6
+		summarizeBy: sum
+		sourceColumn: tarifa_mediana_cal_mxn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition calendario_mensual = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents("E:\My Drive\Airbnb_Pricing\data\curated\calendario_mensual.parquet"))
+				in
+				  Source
+
+	annotation PBI_ResultType = Table
+

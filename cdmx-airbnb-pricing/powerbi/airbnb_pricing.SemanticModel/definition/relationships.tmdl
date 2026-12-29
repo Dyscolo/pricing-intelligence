@@ -1,0 +1,32 @@
+relationship 10000000-0000-4000-8000-000000000001
+	fromColumn: listings_pricing.neighbourhood_cleansed
+	toColumn: dim_alcaldia.Alcaldia
+
+relationship 10000000-0000-4000-8000-000000000002
+	fromColumn: calendario_mensual.neighbourhood_cleansed
+	toColumn: dim_alcaldia.Alcaldia
+
+relationship 10000000-0000-4000-8000-000000000003
+	fromColumn: demanda_mensual.neighbourhood_cleansed
+	toColumn: dim_alcaldia.Alcaldia
+
+relationship 10000000-0000-4000-8000-000000000004
+	fromColumn: fricciones_resenas.neighbourhood_cleansed
+	toColumn: dim_alcaldia.Alcaldia
+
+relationship 10000000-0000-4000-8000-000000000005
+	fromColumn: listings_pricing.room_type
+	toColumn: dim_room_type.'Room Type'
+
+relationship 10000000-0000-4000-8000-000000000006
+	fromColumn: calendario_mensual.room_type
+	toColumn: dim_room_type.'Room Type'
+
+relationship 10000000-0000-4000-8000-000000000007
+	fromColumn: demanda_mensual.room_type
+	toColumn: dim_room_type.'Room Type'
+
+relationship 10000000-0000-4000-8000-000000000008
+	fromColumn: fricciones_resenas.room_type
+	toColumn: dim_room_type.'Room Type'
+
